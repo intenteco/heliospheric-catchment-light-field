@@ -1,0 +1,200 @@
+// Heliospheric & Catchment Spectral Radiance Light Field — Calibrated Spectral EMF Volume & Radiance Reference
+requires [capability("capability.invoke")];
+let m_dome = capability.invoke("hypermedia.manifold.revolve", {points:[[0.00200,0.00000],[0.05559,0.00182],[0.11095,0.00727],[0.16583,0.01633],[0.22000,0.02896],[0.27322,0.04511],[0.32528,0.06470],[0.37595,0.08766],[0.42500,0.11388],[0.47223,0.14325],[0.51745,0.17565],[0.56044,0.21094],[0.60104,0.24896],[0.63906,0.28956],[0.67435,0.33255],[0.70675,0.37777],[0.73612,0.42500],[0.76234,0.47405],[0.78530,0.52472],[0.80489,0.57678],[0.82104,0.63000],[0.83367,0.68417],[0.84273,0.73905],[0.84818,0.79441],[0.85000,0.85000],[0.84818,0.90559],[0.84273,0.96095],[0.83367,1.01583],[0.82104,1.07000],[0.80489,1.12322],[0.78530,1.17528],[0.76234,1.22595],[0.73612,1.27500],[0.70675,1.32223],[0.67435,1.36745],[0.63906,1.41044],[0.60104,1.45104],[0.56044,1.48906],[0.51745,1.52435],[0.47223,1.55675],[0.42500,1.58612],[0.37595,1.61234],[0.32528,1.63530],[0.27322,1.65489],[0.22000,1.67104],[0.16583,1.68367],[0.11095,1.69273],[0.05559,1.69818],[0.00200,1.70000]],segments:72,interpolation:"linear",caps:true});
+let assembly = capability.invoke("hypermedia.manifold.sweep_assembly_profile", {title:"Heliospheric & Catchment Spectral Radiance Light Field",parts:[{key:"radiance_sphere",mesh:m_dome,semantic_id:"cosmos:SpectralLightField#sphere",color:[0.860,0.790,0.520,1.000],roughness:0.24,metallic:0.05,shading:"smooth"}]});
+
+let micro_emf = capability.invoke("hypermedia.electromagnetics.compile_emf", {
+    origin: [0.0, 0.0, 0.0], voxel_size: 0.000000125, grid_dims: [3, 3, 3], epoch_s: 1794787200.0,
+    sources: [
+        {position:[0.0000005,0.0000015,0.0000015],e_amplitude:[1.4,0.0,0.0],wavelength_nm:450.0,phase:0.0},
+        {position:[0.0000025,0.0000015,0.0000015],e_amplitude:[0.0,1.1,0.0],wavelength_nm:530.0,phase:1.2},
+        {position:[0.0000015,0.0000005,0.0000025],e_amplitude:[0.0,0.0,0.9],wavelength_nm:650.0,phase:2.4}
+    ]
+});
+let ray_vol = capability.invoke("hypermedia.electromagnetics.raymarch_vox0_dda", {emf:micro_emf,width:256,height:256,step_limit:64,deflection_mass:0.0});
+let mag_png = capability.invoke("hypermedia.radiance.encode_rgba_png", {image:ray_vol.image});
+
+let frame_mesh = assembly.mesh;
+let unwrapped = capability.invoke("hypermedia.surface.unwrap_slim", { mesh: frame_mesh, iterations: 6 });
+let mikkt = capability.invoke("hypermedia.surface.compute_mikktspace", { mesh: frame_mesh, uvs: unwrapped.uvs });
+let surface_maps = capability.invoke("hypermedia.surface.synthesize_maps", {
+    side: 512, seed: 555001, tint: [0.8600, 0.7900, 0.5200], contrast: 0.28, relief: 0.004,
+    bands: [8, 3], band_strength: 0.30, roughness: 0.240, metallic: 0.050
+});
+let surface_pbr_set = capability.invoke("hypermedia.surface.pack_pbr_set", {
+    colour: surface_maps.colour, normal: surface_maps.normal, orm: surface_maps.orm
+});
+let bsdf = capability.invoke("hypermedia.surface.compile_bsdf_graph", {
+    closure: "principled_v2", base_color: [0.8600, 0.7900, 0.5200],
+    roughness: 0.240, metallic: 0.050, ior: 1.5, coat_weight: 0.0, thin_film_nm: 0.0
+});
+let pbr_base = capability.invoke("hypermedia.manifold.compile_10d_pbr", {
+    mesh: frame_mesh, source_10d: unwrapped.container_10d, tangents: mikkt.tangents, bsdf_graph: bsdf.bsdf_json,
+    colour_map: surface_pbr_set.colour, normal_map: surface_pbr_set.normal, orm_map: surface_pbr_set.orm,
+    albedo: surface_maps.colour, entity_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field", topology: true, spatial_index: true
+});
+let skl2 = capability.invoke("hypermedia.kinetics.compile_skl2_rig", {
+    source: pbr_base,
+    joints: [
+        {iri:"https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#solar_zenith_origin",swing_twist_rad:[0.45000,0.45000,-3.14000,3.14000],solver_regime:0,bone_length_m:0.85000,segment_mass_kg:12.00000,epistemic_tier:1,confidence_q8:242},
+        {iri:"https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#sky_zenith_vector",parent:0,swing_twist_rad:[0.45000,0.45000,-3.14000,3.14000],solver_regime:1,bone_length_m:0.85000,segment_mass_kg:4.00000,epistemic_tier:1,confidence_q8:242}
+    ]
+});
+let rig_binds = [
+        {iri:"https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#solar_zenith_origin",world_position_m:[0.0,0.000,0.0],world_rotor_wxyz:[1.0,0.0,0.0,0.0]},
+        {iri:"https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#sky_zenith_vector",world_position_m:[0.0,1.445,0.0],world_rotor_wxyz:[1.0,0.0,0.0,0.0]}
+];
+let base_skin = capability.invoke("hypermedia.kinetics.bind_skin_and_morphs", {
+    source: skl2.container_10d, rig: skl2.rig, binds: rig_binds, method: "envelope",
+    falloff_m: 1.36, actor_group_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#solar_zenith_origin", context_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field"
+});
+let skinned = capability.invoke("hypermedia.kinetics.bind_skin_and_morphs", {
+    source: skl2.container_10d, rig: skl2.rig, binds: rig_binds, method: "envelope",
+    falloff_m: 1.36, actor_group_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#solar_zenith_origin", context_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field",
+    morph_targets: [
+        { iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#morph_primary_flex", deltas: [{ vertex: 0, position_m: [0.0, 0.008, 0.0] }, { vertex: 1, position_m: [0.0, 0.005, 0.003] }] },
+        { iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#morph_secondary_settle", deltas: [{ vertex: 2, position_m: [0.0, -0.006, 0.0] }, { vertex: 3, position_m: [0.003, -0.004, 0.0] }] }
+    ]
+});
+let pheno_a = capability.invoke("hypermedia.kinetics.step_cartoon_kinetics", {
+    source: base_skin.mesh, steps: 2, step_s: 0.02, mass_kg: 15.040, rest_height_m: 1.700,
+    pivot_m: [0.0, 0.0, 0.0], initial_spring_displacement_m: -0.008, initial_spring_velocity_m_s: 0.0
+});
+let pheno_b = capability.invoke("hypermedia.kinetics.step_cartoon_kinetics", {
+    source: base_skin.mesh, steps: 2, step_s: 0.02, mass_kg: 16.960, rest_height_m: 1.700,
+    pivot_m: [0.0, 0.0, 0.0], initial_spring_displacement_m: 0.008, initial_spring_velocity_m_s: 0.0
+});
+let eont_10d = capability.invoke("qualia.manifold.compile_ssm1_and_eont_affordances", {
+    source: skl2.container_10d,
+    taxon_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field",
+    envelope: {
+        length_m: [0.765, 3.570],
+        width_m: [0.765, 3.570],
+        height_m: [0.765, 3.570],
+        mass_kg: [10.400, 24.800]
+    },
+    frame_mass_kg: 16.00,
+    phenotypes: [
+        { mesh: base_skin.mesh, mass_kg: 16.00 },
+        { mesh: pheno_a.mesh, mass_kg: 15.04 },
+        { mesh: pheno_b.mesh, mass_kg: 16.96 }
+    ],
+    mode_count: 2,
+    affordances: [
+        {action_iri:"https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#act_sample_irradiance",anchor_joint_iri:"https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#solar_zenith_origin",capability_iri:"https://ecopunk.org/ontology/biosphere#EcologicalAffordance",topic_iri:"https://ecopunk.org/topic/spectral_radiance_probe",category:"physical"},
+        {action_iri:"https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#act_couple_sky_dome",anchor_joint_iri:"https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#solar_zenith_origin",capability_iri:"https://ecopunk.org/ontology/biosphere#EcologicalAffordance",topic_iri:"https://ecopunk.org/topic/catchment_insolation",category:"physical"}
+    ],
+    developmental_keyframes: [
+        { age_days: 0.0, stage: 1, crown_scale: 0.98, trunk_scale: 0.98, lai_multiplier: 0.96 },
+        { age_days: 3650.0, stage: 2, crown_scale: 1.00, trunk_scale: 1.00, lai_multiplier: 1.00 }
+    ]
+});
+let gtop_res = capability.invoke("qualia.topology.harbour_gtop_geometry_graphs", {
+    source: base_skin.mesh,
+    geometry_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#gtop",
+    metric_regime: "Euclidean",
+    graphs: [{
+        graph_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#ecological_interaction_sockets",
+        role: "SemanticOverlay",
+        morphology: "DirectedMultigraph",
+        anchors: [
+            { domain: "Vertex", cell_index: 0 },
+            { domain: "Vertex", cell_index: 1 },
+            { domain: "Vertex", cell_index: 2 },
+            { domain: "Vertex", cell_index: 3 }
+        ],
+        edges: []
+    }]
+});
+let xpbd_state = capability.invoke("hypermedia.kinetics.step_island_xpbd", {
+    bodies: [
+        { id: "root", position: [0.0, 0.595, 0.0], velocity: [0.0, 0.0, 0.0], radius: 0.595, inv_mass: 0.0 },
+        { id: "coupled", position: [0.0, 1.105, 0.1], velocity: [0.0, 0.0, 0.1], radius: 0.374, inv_mass: 0.05 }
+    ],
+    area_override: { bounds_min: [-24.0, -1.0, -24.0], bounds_max: [24.0, 24.0, 24.0], gravity: [0.0, -9.81, 0.0], linear_damping: 0.22, wind: [0.4, 0.0, 0.2] },
+    dt: 0.016, steps: 4, substeps: 2, ground_y: 0.0
+});
+let nla_eval = capability.invoke("hypermedia.kinetics.evaluate_nla_channelbag", {
+    strips: [{name:"diurnal_solar_arc",start_time:0.00,end_time:1.25,weight:1.0,blend_mode:"replace",start_val:[0.0,0.0,0.0],end_val:[0.0,0.060,0.0],transition:"sine"},{name:"twilight_rayleigh_shift",start_time:0.15,end_time:1.37,weight:1.0,blend_mode:"replace",start_val:[0.0,0.0,0.0],end_val:[0.0,0.070,0.0],transition:"sine"}],
+    eval_time: 0.6
+});
+let kf_track = capability.invoke("hypermedia.kinetics.interpolate_keyframes", {
+    keyframes: [
+        { time: 0.0, value: [0.0, 0.0, 0.0] },
+        { time: 0.6, value: [0.0, 0.22, 0.0] },
+        { time: 1.2, value: [0.0, 0.0, 0.0] }
+    ],
+    fps: 24, duration: 1.2, easing: "smoothstep", property: "rotation"
+});
+let ik_chain = capability.invoke("hypermedia.kinetics.solve_two_bone_ik", {
+    root: [0.0, 0.850, 0.0], target: [0.15, 0.0, 0.15], pole: [0.0, 1.275, 0.35],
+    upper_length: 0.544, lower_length: 0.510
+});
+let motor_fti = capability.invoke("hypermedia.kinetics.interpolate_motor_fti", {
+    prev_position: [0.0, 0.0, 0.0], prev_rotation: [0.0, 0.0, 0.0, 1.0],
+    curr_position: [0.0, 0.005, 0.05], curr_rotation: [0.0, 0.0218, 0.0, 0.9997], alpha: 0.5, teleport: false
+});
+let lod1_mesh = capability.invoke("hypermedia.manifold.simplify", { mesh: frame_mesh, mode: "decimate", target_triangles: 960, max_error: 0.04 });
+let lod2_mesh = capability.invoke("hypermedia.manifold.simplify", { mesh: frame_mesh, mode: "decimate", target_triangles: 320, max_error: 0.09 });
+let lod1_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", { mesh: lod1_mesh, albedo: surface_maps.colour, entity_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#lod1", topology: true, spatial_index: true });
+let lod2_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", { mesh: lod2_mesh, albedo: surface_maps.colour, entity_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#lod2", topology: true, spatial_index: true });
+let impostor_src = capability.invoke("hypermedia.manifold.compile_10d_pbr", {
+    mesh: frame_mesh, bsdf_graph: bsdf.bsdf_json, entity_iri: "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field#impostor-src", topology: true, spatial_index: false
+});
+let impostor = capability.invoke("hypermedia.manifold.build_cluster_dag_and_impostor", {
+    source_10d: impostor_src, bake_octahedral_impostor: true, impostor_grid: 4, impostor_view_resolution: 16
+});
+let continuum_m64 = capability.invoke("hypermedia.geodesy.compile_m64", {
+    origin_lat_lon: [-35.324, 148.941], base_elevation_m: 512.0, grid_side: 16, record_mode: "strata",
+    strokes: [
+        { op: "raise", x: 8.0, y: 8.0, radius: 4.5, strength: 0.12, falloff: "gaussian" },
+        { op: "smooth", x: 8.0, y: 8.0, radius: 6.0, strength: 0.22, falloff: "gaussian" }
+    ]
+});
+let field_emf = capability.invoke("hypermedia.electromagnetics.compile_emf", {
+    origin: [-3.0, 0.0, -3.0], voxel_size: 1.5, grid_dims: [4, 3, 4], epoch_s: 1732060800.0,
+    sources: [{ position: [0.0, 1.020, 0.0], e_amplitude: [4.2, 3.6, 2.8], wavelength_nm: 555.0, phase: 0.0, stokes: [0.12, 0.0, 0.0] }],
+    dipoles: [{ position: [0.0, 0.680, 0.0], dipole_moment: [0.01, 0.03, 0.01], carrier_hz: 7.83, potential_v: 12.0, label: "ambient_field_coupling" }],
+    constitutive: { epsilon_r: 3.4, mu_r: 1.0, conductivity_s_per_m: 0.012, model: "biosphere_embodiment_shell", label: "heliospheric-catchment-light-field emf" }
+});
+let spectral_slice = capability.invoke("hypermedia.electromagnetics.render_spectral_slice", { emf: field_emf, axis: "z", slice_index: 1, width: 128, height: 128, exposure: 1.25 });
+let spectral_slice_png = capability.invoke("hypermedia.radiance.encode_rgba_png", { image: spectral_slice });
+let tone_a = capability.invoke("hypermedia.acoustics.synthesize_tone", { frequency: 432.0, sample_rate: 48000, frames: 2400, amplitude: 0.18 });
+let tone_b = capability.invoke("hypermedia.acoustics.synthesize_tone", { frequency: 864.0, sample_rate: 48000, frames: 1800, amplitude: 0.11 });
+let tone_filt = capability.invoke("hypermedia.acoustics.filter_biquad", { audio: tone_a, mode: "lowpass", cutoff_hz: 950.4, q: 0.72, gain_db: 0.0 });
+let mixed_cue = capability.invoke("hypermedia.acoustics.mix_tracks", {
+    tracks: [
+        { audio: tone_filt, gain: 0.78, offset_seconds: 0.0, fade_in_seconds: 0.01, fade_out_seconds: 0.03 },
+        { audio: tone_b, gain: 0.34, offset_seconds: 0.02, fade_in_seconds: 0.01, fade_out_seconds: 0.02 }
+    ],
+    master_gain: 0.64
+});
+let cue_qac = capability.invoke("hypermedia.acoustics.encode_aac", {
+    audio: mixed_cue, bitrate: 64000, format: "qac", species_id: "heliospheric-catchment-light-field", cue_profile: "acoustic_pcm_stft_hoa_modal_v1"
+});
+let vbc = capability.invoke("qualia.vibe.decompile_merge_and_legislate_cof", {
+    op: "compile_vibe_bytecode",
+    parameters: { source: "actuation.vibe" }
+});
+
+let _chain_used = [xpbd_state, nla_eval, kf_track, ik_chain, motor_fti, spectral_slice];
+let mut asset = { files: [
+    { key: "heliospheric-catchment-light-field.10d", resource: assembly.container_10d },
+    { key: "heliospheric-catchment-light-field-pbr.10d", resource: eont_10d.container_10d },
+    { key: "lods/lod0.10d", resource: skinned.container_10d },
+    { key: "lods/lod1.10d", resource: lod1_10d },
+    { key: "lods/lod2.10d", resource: lod2_10d },
+    { key: "lods/impostor.10d", resource: impostor.asset },
+    { key: "heliospheric-catchment-light-field-gtop.q42", resource: gtop_res.gtop },
+    { key: "heliospheric-catchment-light-field-substrate.m64", resource: continuum_m64 },
+    { key: "heliospheric-catchment-light-field-field.emf", resource: field_emf },
+    { key: "heliospheric-catchment-light-field-cue.qac", resource: cue_qac },
+    { key: "actuation.vbc", resource: vbc },
+    { key: "surface-albedo.png", resource: surface_pbr_set.colour },
+    { key: "surface-normal.png", resource: surface_pbr_set.normal },
+    { key: "surface-orm.png", resource: surface_pbr_set.orm },
+    { key: "spectral-slice.png", resource: spectral_slice_png },
+    { key: "turnaround.png", resource: assembly.turntable_png },
+    { key: "blueprint.svg", resource: assembly.blueprint_svg },
+    { key: "magnitude-volume.png", resource: mag_png }
+] };

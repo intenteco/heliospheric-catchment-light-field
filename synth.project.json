@@ -1,0 +1,11 @@
+{
+  "schema": "synth.project/v2",
+  "name": "heliospheric-catchment-light-field",
+  "domain": "biosphere",
+  "work_packet": "EMF-LIGHTFIELD-V2",
+  "entity_iri": "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field",
+  "entry_source": "source/heliospheric-catchment-light-field.vibe",
+  "actuation_source": "source/actuation.vibe",
+  "manifest": "manifest.q42.yaml",
+  "license": "CC-BY-NC-ND-4.0"
+}
