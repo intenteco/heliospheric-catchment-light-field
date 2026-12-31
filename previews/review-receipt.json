@@ -61,7 +61,7 @@
   "scope": "native readback PNG projection; not model acceptance or an adapter capability receipt",
   "source": {
     "bytes": 101440,
-    "path": "\\\\?\\C:\\github\\eco-intent\\heliospheric-catchment-light-field\\dist\\heliospheric-catchment-light-field.10d",
+    "path": "\\/?/<workspace>/eco-intent/heliospheric-catchment-light-field/dist/heliospheric-catchment-light-field.10d",
     "sha256": "bf91aed1dc62e32aeff7b6505d2b629abfde3eb7a32d4d701a20910f47d9ad97"
   },
   "textures": {

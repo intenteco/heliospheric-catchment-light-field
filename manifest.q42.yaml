@@ -1,38 +1,78 @@
-schema: "yaml-ld-q42/v2"
-"@id": "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field"
-"@type": "HypermediaAssetManifest"
-name: "heliospheric-catchment-light-field"
-slug: "heliospheric-catchment-light-field"
-title: "Heliospheric & Catchment Spectral Radiance Light Field"
-domain: "biosphere"
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+'@context':
+  '@vocab': https://ns.civics.au/qualiadb/schema/q42#
+  biosphere: https://ns.civics.au/biosphere#
+  cosmos: https://ns.civics.au/cosmos#
+  dct: http://purl.org/dc/terms/
+'@id': https://ns.civics.au/eco-intent/entity/cosmos/heliospheric-catchment-light-field
+'@type':
+- HypermediaAssetManifest
+- cosmos:NaturalCosmicBody
+schema: yaml-ld-q42/v2
+name: heliospheric-catchment-light-field
+slug: heliospheric-catchment-light-field
+title: Heliospheric Catchment Light Field
+domain: cosmos
+epistemic_class: empirical
+embodiment_mode: holographic_10d_v2
 fiction: false
+quality_profile: production16
 export_ai_tools: true
-dcterms:title: "Heliospheric & Catchment Spectral Radiance Light Field"
-dcterms:creator: "Timothy Charles Holborn"
-dcterms:license: "CC-BY-NC-ND-4.0"
-human_rights_governance:
-  agreement_basis: "Permissive Commons and UDHR Article 27(2) / ICESCR Article 15(1)(c)"
-  moral_rights_protected: true
+dct:creator: Timothy Charles Holborn
+dct:license: CC-BY-NC-ND-4.0
+multi_scale_layers:
+- L0Continuum
+- L1RigidArticulatedPgaXpbd
+- L2SoftBodyFluid
+- L3MolecularChemical
+- L4CellularBiological
+- L5EcologicalGeomorphic
+- L6QuantumPhysics
 computational_strata:
-  L0: "continuum_contact_ground_or_plinth_m64"
-  L1: "skl2_articulated_joint_tree"
-  L2: "soft_tissue_or_mechanism_mrp1"
-  L3: "material_chemistry_bsdf"
-  L4: "cellular_or_service_hygiene_layer"
-  L5: "ecological_or_civic_socket_graph"
-  L6_QuantumPhysics: "principled_bsdf_photonic_pbr_and_emf_coupling"
-artifacts:
-  hmc: "dist/heliospheric-catchment-light-field.hmc"
-  primary_10d: "dist/heliospheric-catchment-light-field-pbr.10d"
-  gtop_q42: "dist/heliospheric-catchment-light-field-gtop.q42"
-  lore_q42: "dist/taxon.q42"
+  L0_Continuum: planetary_geopotential_and_gravitational_field_m64
+  L1_RigidArticulated: keplerian_sidereal_ephemeris_rotation_frame
+  L2_SoftBodyFluid: atmospheric_circulation_or_plasma_envelope_shell
+  L3_MolecularChemical: spectroscopic_atmospheric_and_regolith_composition
+  L4_CellularBiological: habitability_index_or_biosignature_reference
+  L5_EcologicalGeomorphic: crustal_tectonics_albedo_and_macro_landforms
+  L6_QuantumPhysics: rayleigh_mie_scattering_solar_emission_and_dynamo
+human_rights_governance:
+  agreement_basis: Permissive Commons and UDHR Article 27(2) / ICESCR Article 15(1)(c)
+  moral_rights_protected: true
 odrl_policy:
-  policy_id: "PC-PAYDOWN-1.0"
+  policy_id: PC-PAYDOWN-1.0
   attribution_required: true
   free_for_natural_persons: true
   perpetual_fees_prohibited: true
-  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
-maturity_tier: "M0"
+  author_attribution: Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)
+artifacts:
+  hmc: dist/heliospheric-catchment-light-field.hmc
+  primary_10d: dist/heliospheric-catchment-light-field-pbr.10d
+  film_10d: dist/derivatives/heliospheric-catchment-light-field-film-h5.10d
+  game_10d: dist/derivatives/heliospheric-catchment-light-field-game-h4-slim.10d
+  cartoon_10d: dist/derivatives/heliospheric-catchment-light-field-cartoon.10d
+  custodianship_n3: source/custodianship.n3
+  actuation_vibe: source/actuation.vibe
+spatial_boundaries:
+  aabb_min_m:
+  - -1.0
+  - -1.0
+  - -1.0
+  aabb_max_m:
+  - 1.0
+  - 1.0
+  - 1.0
+  coordinate_frame: right_handed_y_up_meters
 provenance:
-  was_derived_from: "urn:sha256:4a1887f9168a7ea667bd824c5c09330df2289b2cb36e10bdbc06452776572b52"
-  pre_upgrade_sha256: "4a1887f9168a7ea667bd824c5c09330df2289b2cb36e10bdbc06452776572b52"
+  was_derived_from: 4a1887f9168a7ea667bd824c5c09330df2289b2cb36e10bdbc06452776572b52
+  w5_eco1_hmc_sha256: 61c28af6226471f4332ccfd69d86a105e51b90a1df2a39f2a2d968ccb49efcdf
+  earth_landmask_source: procedural_dem_or_existing_gis
+  watermarked_textures_removed: false
+maturity_tier: M1
+human_review_status: PENDING_HUMAN_REVIEW
+art_approval: PENDING_HUMAN_REVIEW
+physical_parameters_si:
+  reference_radius_m: 149597870700.0
+  sidereal_spin_period_s: 2192832.0
+  axial_obliquity_deg: 7.25
+  reference_mass_kg: 0.0

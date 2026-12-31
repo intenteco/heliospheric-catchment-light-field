@@ -1,7 +1,7 @@
 {
   "schema_version": "yaml-ld-q42/v2",
   "asset_schema": "hmc-asset-schema/v2",
-  "@id": "https://ecopunk.org/entity/taxa/heliospheric-catchment-light-field",
+  "@id": "https://ns.civics.au/ecopunk/entity/taxa/heliospheric-catchment-light-field",
   "slug": "heliospheric-catchment-light-field",
   "title": "Heliospheric & Catchment Spectral Radiance Light Field",
   "source_repo": "eco-intent",
