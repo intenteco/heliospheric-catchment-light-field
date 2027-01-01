@@ -28,11 +28,8 @@ let bsdf = capability.invoke("hypermedia.surface.compile_bsdf_graph", {
     closure: "principled_v2", base_color: [0.8600, 0.7900, 0.5200],
     roughness: 0.240, metallic: 0.050, ior: 1.5, coat_weight: 0.0, thin_film_nm: 0.0
 });
-let pbr_base = capability.invoke("hypermedia.manifold.compile_10d_pbr", {
-    mesh: frame_mesh, source_10d: unwrapped.container_10d, tangents: mikkt.tangents, bsdf_graph: bsdf.bsdf_json,
-    colour_map: surface_pbr_set.colour, normal_map: surface_pbr_set.normal, orm_map: surface_pbr_set.orm,
-    albedo: surface_maps.colour, entity_iri: "https://ns.civics.au/eco-intent/entity/taxa/heliospheric-catchment-light-field", topology: true, spatial_index: true
-});
+let pbr_base = capability.invoke("hypermedia.manifold.compile_10d_pbr", {mesh: frame_mesh, source_10d: unwrapped.container_10d, tangents: mikkt.tangents, bsdf_graph: bsdf.bsdf_json,
+    entity_iri: "https://ns.civics.au/eco-intent/entity/taxa/heliospheric-catchment-light-field", topology: true, spatial_index: true});
 let skl2 = capability.invoke("hypermedia.kinetics.compile_skl2_rig", {
     source: pbr_base,
     joints: [
@@ -136,8 +133,8 @@ let motor_fti = capability.invoke("hypermedia.kinetics.interpolate_motor_fti", {
 });
 let lod1_mesh = capability.invoke("hypermedia.manifold.simplify", { mesh: frame_mesh, mode: "decimate", target_triangles: 960, max_error: 0.04 });
 let lod2_mesh = capability.invoke("hypermedia.manifold.simplify", { mesh: frame_mesh, mode: "decimate", target_triangles: 320, max_error: 0.09 });
-let lod1_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", { mesh: lod1_mesh, albedo: surface_maps.colour, entity_iri: "https://ns.civics.au/eco-intent/entity/taxa/heliospheric-catchment-light-field#lod1", topology: true, spatial_index: true });
-let lod2_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", { mesh: lod2_mesh, albedo: surface_maps.colour, entity_iri: "https://ns.civics.au/eco-intent/entity/taxa/heliospheric-catchment-light-field#lod2", topology: true, spatial_index: true });
+let lod1_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", {mesh: lod1_mesh, entity_iri: "https://ns.civics.au/eco-intent/entity/taxa/heliospheric-catchment-light-field#lod1", topology: true, spatial_index: true});
+let lod2_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", {mesh: lod2_mesh, entity_iri: "https://ns.civics.au/eco-intent/entity/taxa/heliospheric-catchment-light-field#lod2", topology: true, spatial_index: true});
 let impostor_src = capability.invoke("hypermedia.manifold.compile_10d_pbr", {
     mesh: frame_mesh, bsdf_graph: bsdf.bsdf_json, entity_iri: "https://ns.civics.au/eco-intent/entity/taxa/heliospheric-catchment-light-field#impostor-src", topology: true, spatial_index: false
 });

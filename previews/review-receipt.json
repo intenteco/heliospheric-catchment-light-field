@@ -19,7 +19,7 @@
       0.8500000238418579,
       0.0
     ],
-    "colors": "canonical-SurfaceReading",
+    "colors": "absent-renderer-default",
     "field_representation": "QuantizedMesh",
     "holo_segment_count": 24,
     "lighting": {
@@ -50,8 +50,8 @@
     "screen_space_ao_samples": 12,
     "screen_space_ao_strength": 0.75,
     "shadows_available": true,
-    "tangents": "absent-renderer-derived",
-    "texture_coordinates": "absent",
+    "tangents": "authored",
+    "texture_coordinates": "authored-UV01",
     "triangle_count": 7056,
     "vertex_count": 3530,
     "vertical_tan_half_fov": 0.4142135679721832
@@ -60,16 +60,19 @@
   "schema": "synth.native-10d-preview/v1",
   "scope": "native readback PNG projection; not model acceptance or an adapter capability receipt",
   "source": {
-    "bytes": 101440,
-    "path": "\\/?/<workspace>/eco-intent/heliospheric-catchment-light-field/dist/heliospheric-catchment-light-field.10d",
-    "sha256": "bf91aed1dc62e32aeff7b6505d2b629abfde3eb7a32d4d701a20910f47d9ad97"
+    "bytes": 1019392,
+    "path": "\\\\?\\C:\\synth-output\\scratch\\ecointent_stage\\heliospheric-catchment-light-field\\subd\\export\\heliospheric-catchment-light-field-pbr.10d",
+    "sha256": "ebd2697eb1a8f908c88c3cbde82c81a253416e146fc184154b9f922de1ba7e88"
   },
   "textures": {
-    "status": "no HMC supplied; renderer fallback textures may be used"
+    "auto_discovered": false,
+    "requested": 0,
+    "resident": 0,
+    "status": "no external MAT4 textures referenced"
   },
   "views": [
     {
-      "bytes": 348913,
+      "bytes": 4754295,
       "camera_distance_applied": 4.154929161071777,
       "camera_distance_requested": 4.154929161071777,
       "camera_pitch": 0.2800000011920929,
@@ -81,11 +84,11 @@
       "camera_yaw": 0.7200000286102295,
       "file": "three-quarter-view-assumed.png",
       "height": 2048,
-      "sha256": "61b17b3adff6ddd2189017fdfe33f7ee1650441d09af126031d9eb12c7e0fa4b",
+      "sha256": "758fd7254ca8fb92cfe7893c1488d27ca21812438208eab0f615ca80b207090f",
       "width": 2048
     },
     {
-      "bytes": 303534,
+      "bytes": 4755766,
       "camera_distance_applied": 4.154929161071777,
       "camera_distance_requested": 4.154929161071777,
       "camera_pitch": 0.11999999731779099,
@@ -97,11 +100,11 @@
       "camera_yaw": 1.5707963705062866,
       "file": "side-view-assumed.png",
       "height": 2048,
-      "sha256": "899bae946769d5a187e9e4597da17f74719ed2574ad7579235437fc98a68361c",
+      "sha256": "3a09908c932a32f728f87a6ab2b820832ea9c47aaec34dc4a0545f0844acace1",
       "width": 2048
     },
     {
-      "bytes": 325237,
+      "bytes": 4751507,
       "camera_distance_applied": 4.154929161071777,
       "camera_distance_requested": 4.154929161071777,
       "camera_pitch": 0.11999999731779099,
@@ -113,7 +116,7 @@
       "camera_yaw": 0.0,
       "file": "front-view-assumed.png",
       "height": 2048,
-      "sha256": "c21df5a1624969e5182523127a9eb59e82b1ce898b50953a3dc01dd4e6295ca6",
+      "sha256": "2de7595790923d103597d20adf6da754f365d16102d71a6b34c797c2047d20bb",
       "width": 2048
     }
   ]
